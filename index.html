@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Link Generator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 16px;
+      line-height: 1.5;
+      color: #222;
+    }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.3rem; margin-top: 2.5rem; border-bottom: 1px solid #ddd; padding-bottom: 0.3rem; }
+    textarea, input[type="text"], input[type="email"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+    textarea { height: 100px; resize: vertical; }
+    button, .link-btn {
+      margin: 6px 8px 6px 0;
+      padding: 8px 14px;
+      font-size: 15px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background: #0066cc;
+      color: white;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button:hover, .link-btn:hover { background: #0052a3; }
+    .results { margin-top: 16px; }
+    .result-item {
+      margin: 10px 0;
+      padding: 12px;
+      background: #f7f7f7;
+      border-radius: 6px;
+    }
+    .result-item a { word-break: break-all; color: #0066cc; }
+    .field-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 500; margin-bottom: 4px; font-size: 0.95rem; }
+    .optional { color: #666; font-weight: normal; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Share Link Generator</h1>
+  <p>Create ready-to-share links for social platforms and email. Everything runs in your browser.</p>
+
+  <!-- Social Text -->
+  <h2>Bluesky, X & WhatsApp</h2>
+  <textarea id="socialText" placeholder="Type the message you want to share..."></textarea>
+  <button onclick="generateSocial()">Generate Social Links</button>
+  <div id="socialResults" class="results"></div>
+
+  <!-- Facebook -->
+  <h2>Facebook</h2>
+  <input type="text" id="facebookUrl" placeholder="Paste the URL you want to share on Facebook">
+  <button onclick="generateFacebook()">Generate Facebook Link</button>
+  <div id="facebookResults" class="results"></div>
+
+  <!-- Email -->
+  <h2>Email</h2>
+  <div class="field-group">
+    <label>To <span class="optional">(optional)</span></label>
+    <input type="email" id="emailTo" placeholder="recipient@example.com">
+  </div>
+  <div class="field-group">
+    <label>CC <span class="optional">(optional)</span></label>
+    <input type="text" id="emailCc" placeholder="cc@example.com">
+  </div>
+  <div class="field-group">
+    <label>Subject Line <span class="optional">(optional)</span></label>
+    <input type="text" id="emailSubject" placeholder="Email subject">
+  </div>
+  <div class="field-group">
+    <label>Body <span class="optional">(optional)</span></label>
+    <textarea id="emailBody" placeholder="Email message body..."></textarea>
+  </div>
+  <button onclick="generateEmail()">Generate Email Link</button>
+  <div id="emailResults" class="results"></div>
+
+  <script>
+    function generateSocial() {
+      const text = document.getElementById('socialText').value.trim();
+      if (!text) return alert('Please enter some text');
+
+      const encoded = encodeURIComponent(text);
+      const links = {
+        WhatsApp: `https://wa.me/?text=${encoded}`,
+        'X / Twitter': `https://x.com/intent/tweet?text=${encoded}`,
+        Bluesky: `https://bsky.app/intent/compose?text=${encoded}`
+      };
+
+      renderResults('socialResults', links);
+    }
+
+    function generateFacebook() {
+      const url = document.getElementById('facebookUrl').value.trim();
+      if (!url) return alert('Please paste a URL');
+
+      const encoded = encodeURIComponent(url);
+      const links = {
+        Facebook: `https://www.facebook.com/sharer/sharer.php?u=${encoded}`
+      };
+
+      renderResults('facebookResults', links);
+    }
+
+    function generateEmail() {
+      const to = document.getElementById('emailTo').value.trim();
+      const cc = document.getElementById('emailCc').value.trim();
+      const subject = document.getElementById('emailSubject').value.trim();
+      const body = document.getElementById('emailBody').value.trim();
+
+      if (!to && !subject && !body && !cc) {
+        return alert('Please fill in at least one field');
+      }
+
+      let mailto = 'mailto:';
+      if (to) mailto += encodeURIComponent(to);
+
+      const params = [];
+      if (cc) params.push(`cc=${encodeURIComponent(cc)}`);
+      if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
+      if (body) params.push(`body=${encodeURIComponent(body)}`);
+
+      if (params.length) {
+        mailto += '?' + params.join('&');
+      }
+
+      const links = { Email: mailto };
+      renderResults('emailResults', links);
+    }
+
+    function renderResults(containerId, links) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      for (const [name, url] of Object.entries(links)) {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        const safeUrl = url.replace(/'/g, "\\'");
+        div.innerHTML = `
+          <strong>${name}</strong><br>
+          <a href="${url}" target="_blank" rel="noopener">${url}</a><br>
+          <button onclick="copyToClipboard('${safeUrl}')">Copy</button>
+          <a href="${url}" target="_blank" rel="noopener" class="link-btn">Open</a>
+        `;
+        container.appendChild(div);
+      }
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      }).catch(() => {
+        prompt('Copy this link:', text);
+      });
+    }
+  </script>
+</body>
+</html>
