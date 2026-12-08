@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Text Generator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    textarea { width: 100%; height: 120px; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+    button, .link-btn { margin: 8px 8px 8px 0; padding: 10px 16px; font-size: 15px; border-radius: 6px; border: none; cursor: pointer; background: #0066cc; color: white; text-decoration: none; display: inline-block; }
+    button:hover, .link-btn:hover { background: #0052a3; }
+    .results { margin-top: 20px; }
+    .result-item { margin: 12px 0; padding: 12px; background: #f5f5f5; border-radius: 8px; }
+    .result-item a { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Share Text Generator</h1>
+  <p>Paste text and get ready-to-share links for WhatsApp, X, Bluesky, and email.</p>
+  
+  <textarea id="message" placeholder="Type or paste your message here..."></textarea>
+  <br>
+  <button onclick="generate()">Generate Links</button>
+  <button onclick="clearAll()">Clear</button>
+
+  <div id="results" class="results"></div>
+
+  <script>
+    function generate() {
+      const text = document.getElementById('message').value.trim();
+      if (!text) return alert('Please enter some text');
+
+      const encoded = encodeURIComponent(text);
+      
+      const links = {
+        WhatsApp: `https://wa.me/?text=${encoded}`,
+        'X / Twitter': `https://x.com/intent/tweet?text=${encoded}`,
+        Bluesky: `https://bsky.app/intent/compose?text=${encoded}`,
+        Email: `mailto:?body=${encoded}`
+      };
+
+      const results = document.getElementById('results');
+      results.innerHTML = '';
+
+      for (const [name, url] of Object.entries(links)) {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.innerHTML = `
+          <strong>${name}</strong><br>
+          <a href="${url}" target="_blank">${url}</a><br>
+          <button onclick="copyToClipboard('${url.replace(/'/g, "\\'")}')">Copy</button>
+          <a href="${url}" target="_blank" class="link-btn">Open</a>
+        `;
+        results.appendChild(div);
+      }
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied!');
+      }).catch(() => {
+        prompt('Copy this link:', text);
+      });
+    }
+
+    function clearAll() {
+      document.getElementById('message').value = '';
+      document.getElementById('results').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
